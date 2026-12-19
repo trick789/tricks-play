@@ -1,0 +1,293 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | TRICK'S PLAY</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: radial-gradient(
+                ellipse at top,
+                #302511,
+                #101010 50%,
+                #050505
+            );
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            background: #141414;
+            border: 1px solid #806526;
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 0 40px rgba(212,175,55,0.12);
+        }
+
+        .logo {
+            color: #d4af37;
+            font-size: 30px;
+            font-weight: bold;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .crown {
+            font-size: 45px;
+            text-align: center;
+            color: #d4af37;
+        }
+
+        .subtitle {
+            color: #999;
+            text-align: center;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            color: #d4af37;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            background: #202020;
+            border: 1px solid #514322;
+            border-radius: 8px;
+            color: white;
+            font-size: 15px;
+            margin-bottom: 20px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #d4af37;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(
+                135deg, #d4af37, #f5d878
+            );
+            color: #111;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            filter: brightness(1.1);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .message {
+            text-align: center;
+            font-size: 14px;
+            margin-top: 20px;
+            overflow-wrap: anywhere;
+        }
+
+        .error {
+            color: #ff7777;
+        }
+
+        .success {
+            color: #65d98b;
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 14px;
+        }
+
+        a {
+            color: #d4af37;
+            text-decoration: none;
+        }
+
+        footer {
+            text-align: center;
+            color: #777;
+            font-size: 12px;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="login-container">
+
+        <div class="crown">♛</div>
+
+        <div class="logo">TRICK'S PLAY</div>
+
+        <p class="subtitle">
+            Seu universo de entretenimento
+        </p>
+
+        <h2>Bem-vindo de volta</h2>
+
+        <form id="loginForm">
+
+            <label for="email">E-mail</label>
+
+            <input
+                type="email"
+                id="email"
+                placeholder="Digite seu e-mail"
+                autocomplete="email"
+                required
+            >
+
+            <label for="password">Senha</label>
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Digite sua senha"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit" id="loginButton">
+                ENTRAR NA CONTA
+            </button>
+
+        </form>
+
+        <div id="message" class="message"
+             role="status" aria-live="polite"></div>
+
+        <div class="links">
+            <a href="./index.html">
+                Voltar para o início
+            </a>
+        </div>
+
+        <footer>
+            TRICK'S PLAY © 2026
+        </footer>
+
+    </main>
+
+    <script type="module">
+
+        import { login, getProfile, logout }
+            from './auth.js';
+
+        const form =
+            document.getElementById('loginForm');
+
+        const button =
+            document.getElementById('loginButton');
+
+        const message =
+            document.getElementById('message');
+
+        form.addEventListener('submit', async (event) => {
+
+            event.preventDefault();
+
+            const email =
+                document.getElementById('email').value.trim();
+
+            const password =
+                document.getElementById('password').value;
+
+            button.disabled = true;
+            button.textContent = 'ENTRANDO...';
+
+            message.className = 'message';
+            message.textContent = 'Verificando credenciais...';
+
+            let authenticated = false;
+
+            try {
+
+                await login(email, password);
+                authenticated = true;
+
+                const profile = await getProfile();
+
+                if (!profile) {
+                    throw new Error('Perfil não encontrado.');
+                }
+
+                message.className = 'message success';
+
+                message.textContent =
+                    'Bem-vindo, ' + profile.display_name +
+                    '! Nível: ' + profile.level +
+                    ' | Moedas: ' + profile.free_points +
+                    ' | XP: ' + profile.xp;
+
+                button.textContent = 'LOGIN REALIZADO';
+
+                form.reset();
+
+            } catch (error) {
+
+                message.className = 'message error';
+
+                message.textContent = error.message;
+
+                button.textContent = 'ENTRAR NA CONTA';
+
+            } finally {
+
+                if (authenticated) {
+                    try {
+                        await logout();
+                        message.textContent +=
+                            ' — Sessão de teste encerrada.';
+                    } catch {
+                        message.className = 'message error';
+                        message.textContent =
+                            'Não foi possível encerrar a sessão.';
+                    }
+                }
+
+                form.reset();
+                button.disabled = false;
+                button.textContent = 'ENTRAR NA CONTA';
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>
