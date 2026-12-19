@@ -202,92 +202,94 @@
 
     </main>
 
-    <script type="module">
+ 
+<script type="module">
 
-        import { login, getProfile, logout }
-            from './auth.js';
+    import {
+        login,
+        getProfile,
+        logout
+    } from './auth.js';
 
-        const form =
-            document.getElementById('loginForm');
+    const form =
+        document.getElementById('loginForm');
 
-        const button =
-            document.getElementById('loginButton');
+    const button =
+        document.getElementById('loginButton');
 
-        const message =
-            document.getElementById('message');
+    const message =
+        document.getElementById('message');
 
-        form.addEventListener('submit', async (event) => {
+    form.addEventListener('submit', async (event) => {
 
-            event.preventDefault();
+        event.preventDefault();
 
-            const email =
-                document.getElementById('email').value.trim();
+        const email =
+            document.getElementById('email').value.trim();
 
-            const password =
-                document.getElementById('password').value;
+        const password =
+            document.getElementById('password').value;
 
-            button.disabled = true;
-            button.textContent = 'ENTRANDO...';
+        button.disabled = true;
+        button.textContent = 'ENTRANDO...';
 
-            message.className = 'message';
-            message.textContent = 'Verificando credenciais...';
+        message.className = 'message';
+        message.textContent = 'Verificando credenciais...';
 
-            let authenticated = false;
+        let authenticated = false;
 
-            try {
+        try {
 
-                await login(email, password);
-                authenticated = true;
+            await login(email, password);
 
-                const profile = await getProfile();
+            authenticated = true;
 
-                if (!profile) {
-                    throw new Error('Perfil não encontrado.');
-                }
+            const profile = await getProfile();
 
-                message.className = 'message success';
-
-                message.textContent =
-                    'Bem-vindo, ' + profile.display_name +
-                    '! Nível: ' + profile.level +
-                    ' | Moedas: ' + profile.free_points +
-                    ' | XP: ' + profile.xp;
-
-                button.textContent = 'LOGIN REALIZADO';
-
-                form.reset();
-
-            } catch (error) {
-
-                message.className = 'message error';
-
-                message.textContent = error.message;
-
-                button.textContent = 'ENTRAR NA CONTA';
-
-            } finally {
-
-                if (authenticated) {
-                    try {
-                        await logout();
-                        message.textContent +=
-                            ' — Sessão de teste encerrada.';
-                    } catch {
-                        message.className = 'message error';
-                        message.textContent =
-                            'Não foi possível encerrar a sessão.';
-                    }
-                }
-
-                form.reset();
-                button.disabled = false;
-                button.textContent = 'ENTRAR NA CONTA';
-
+            if (!profile) {
+                throw new Error('Perfil não encontrado.');
             }
 
-        });
+            message.className = 'message success';
 
-    </script>
+            message.textContent =
+                'Bem-vindo, ' + profile.display_name +
+                '! Acessando o Lobby VIP...';
+
+            form.reset();
+
+            window.location.replace('./lobby.html');
+
+        } catch (error) {
+
+            if (authenticated) {
+                try {
+                    await logout();
+                } catch {
+                    message.className = 'message error';
+                    message.textContent =
+                        'Erro ao encerrar a sessão. Recarregue a página.';
+                    form.reset();
+                    button.disabled = false;
+                    button.textContent = 'ENTRAR NA CONTA';
+                    return;
+                }
+            }
+
+            message.className = 'message error';
+            message.textContent = error.message;
+
+            document.getElementById('password').value = '';
+
+            button.disabled = false;
+            button.textContent = 'ENTRAR NA CONTA';
+
+        }
+
+    });
+
+</script>
+
 
 </body>
 </html>
