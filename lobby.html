@@ -1,0 +1,460 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lobby VIP | TRICK'S PLAY</title>
+
+    <style>
+        :root {
+            --gold: #d4af37;
+            --background: #090909;
+            --card: #151515;
+            --border: #594923;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--background);
+            color: white;
+        }
+
+        header {
+            background: #111;
+            border-bottom: 1px solid var(--border);
+            padding: 20px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .logo {
+            color: var(--gold);
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .logout {
+            background: transparent;
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            border-radius: 8px;
+            padding: 10px 20px;
+            cursor: pointer;
+        }
+
+        .logout:hover {
+            background: var(--gold);
+            color: black;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: auto;
+            padding: 25px;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .avatar {
+            width: 75px;
+            height: 75px;
+            flex-shrink: 0;
+            border: 2px solid var(--gold);
+            border-radius: 50%;
+            background: #292315;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: var(--gold);
+        }
+
+        .profile-info {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-info h2 {
+            margin: 0 0 10px;
+            color: var(--gold);
+        }
+
+        .profile-info p {
+            margin: 5px 0;
+            color: #aaa;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(135px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            text-align: center;
+            padding: 20px;
+            overflow-wrap: anywhere;
+        }
+
+        .stat strong {
+            display: block;
+            color: var(--gold);
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+
+        .stat span {
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        .welcome {
+            background: linear-gradient(
+                135deg, #30250e, #151515
+            );
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 35px;
+            margin-bottom: 30px;
+        }
+
+        .welcome h1 {
+            color: var(--gold);
+            margin-top: 0;
+        }
+
+        .welcome p {
+            color: #ccc;
+            line-height: 1.6;
+        }
+
+        .section-title {
+            color: var(--gold);
+            margin-bottom: 20px;
+        }
+
+        .menu {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(160px, 1fr));
+            gap: 18px;
+        }
+
+        .menu-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 25px 15px;
+            text-align: center;
+        }
+
+        .menu-icon {
+            font-size: 35px;
+            margin-bottom: 12px;
+        }
+
+        .menu-card h3 {
+            color: var(--gold);
+            font-size: 17px;
+        }
+
+        .menu-card small {
+            color: #999;
+        }
+
+        .status {
+            padding: 35px;
+            text-align: center;
+            color: var(--gold);
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        footer {
+            margin-top: 40px;
+            padding: 25px;
+            text-align: center;
+            color: #777;
+            border-top: 1px solid #292929;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .logo {
+                font-size: 17px;
+            }
+
+            main {
+                padding: 15px;
+            }
+
+            .profile {
+                padding: 15px;
+            }
+
+            .welcome {
+                padding: 20px;
+            }
+
+            .logout {
+                padding: 8px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">♛ TRICK'S PLAY</div>
+
+        <button class="logout" id="logoutButton" hidden>
+            Sair
+        </button>
+    </header>
+
+    <div class="status" id="status" role="status">
+        Verificando sua conta...
+    </div>
+
+    <main id="lobbyContent" hidden>
+
+        <section class="profile">
+
+            <div class="avatar">♛</div>
+
+            <div class="profile-info">
+                <h2 id="playerName">—</h2>
+                <p id="username">—</p>
+                <p>Nível <span id="level">—</span></p>
+                <p><span id="xp">—</span> XP</p>
+            </div>
+
+        </section>
+
+        <section class="stats">
+
+            <div class="stat">
+                <strong id="coins">—</strong>
+                <span>Moedas virtuais</span>
+            </div>
+
+            <div class="stat">
+                <strong id="tickets">—</strong>
+                <span>Tickets</span>
+            </div>
+
+            <div class="stat">
+                <strong id="gamesPlayed">—</strong>
+                <span>Partidas</span>
+            </div>
+
+            <div class="stat">
+                <strong id="wins">—</strong>
+                <span>Vitórias</span>
+            </div>
+
+        </section>
+
+        <section class="welcome">
+
+            <h1>Bem-vindo ao Lobby VIP</h1>
+
+            <p>
+                Explore desafios, complete missões,
+                conquiste recompensas virtuais e
+                divirta-se com seus amigos.
+            </p>
+
+        </section>
+
+        <h2 class="section-title">Explore o TRICK'S PLAY</h2>
+
+        <section class="menu">
+
+            <div class="menu-card">
+                <div class="menu-icon">🎮</div>
+                <h3>Jogos</h3>
+                <small>Em breve</small>
+            </div>
+
+            <div class="menu-card">
+                <div class="menu-icon">👥</div>
+                <h3>Salas multiplayer</h3>
+                <small>Em breve</small>
+            </div>
+
+            <div class="menu-card">
+                <div class="menu-icon">🎁</div>
+                <h3>Recompensas</h3>
+                <small>Em breve</small>
+            </div>
+
+            <div class="menu-card">
+                <div class="menu-icon">🎯</div>
+                <h3>Missões</h3>
+                <small>Em breve</small>
+            </div>
+
+            <div class="menu-card">
+                <div class="menu-icon">🛡️</div>
+                <h3>Clãs</h3>
+                <small>Em breve</small>
+            </div>
+
+            <div class="menu-card">
+                <div class="menu-icon">🏆</div>
+                <h3>Torneios</h3>
+                <small>Em breve</small>
+            </div>
+
+            <div class="menu-card">
+                <div class="menu-icon">🎒</div>
+                <h3>Inventário</h3>
+                <small>Em breve</small>
+            </div>
+
+            <div class="menu-card">
+                <div class="menu-icon">🤝</div>
+                <h3>Amigos</h3>
+                <small>Em breve</small>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        TRICK'S PLAY © 2026
+        | Entretenimento recreativo
+    </footer>
+
+    <script type="module">
+
+        import {
+            getCurrentUser,
+            getProfile,
+            logout,
+            monitorAuth
+        } from './auth.js';
+
+        const status =
+            document.getElementById('status');
+
+        const content =
+            document.getElementById('lobbyContent');
+
+        const logoutButton =
+            document.getElementById('logoutButton');
+
+        function setText(id, value) {
+            document.getElementById(id).textContent =
+                value ?? '—';
+        }
+
+        function returnToLogin() {
+            content.hidden = true;
+            window.location.replace('./login.html');
+        }
+
+        monitorAuth((event, session) => {
+            if (event === 'SIGNED_OUT') {
+                returnToLogin();
+            }
+        });
+
+        async function loadLobby() {
+
+            try {
+
+                const user = await getCurrentUser();
+
+                if (!user) {
+                    returnToLogin();
+                    return;
+                }
+
+                logoutButton.hidden = false;
+
+                const profile = await getProfile();
+
+                if (!profile) {
+                    returnToLogin();
+                    return;
+                }
+
+                setText('playerName', profile.display_name);
+                setText('username', '@' + profile.username);
+                setText('level', profile.level);
+                setText('xp', profile.xp);
+                setText('coins', profile.free_points);
+                setText('tickets', profile.room_tickets);
+                setText('gamesPlayed', profile.games_played);
+                setText('wins', profile.games_won);
+
+                status.hidden = true;
+                content.hidden = false;
+
+            } catch (error) {
+
+                content.hidden = true;
+                status.hidden = false;
+                status.textContent =
+                    'Não foi possível carregar seu perfil.';
+
+            }
+
+        }
+
+        logoutButton.addEventListener('click', async () => {
+
+            logoutButton.disabled = true;
+
+            try {
+
+                await logout();
+                returnToLogin();
+
+            } catch (error) {
+
+                status.hidden = false;
+                status.textContent =
+                    'Não foi possível sair. Tente novamente.';
+
+                logoutButton.disabled = false;
+
+            }
+
+        });
+
+        loadLobby();
+
+    </script>
+
+</body>
+</html>
