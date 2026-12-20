@@ -308,9 +308,10 @@
                 >
 
                 <label for="terms">
-                    Entendo que esta página está em
-                    fase de testes e ainda não cria
-                    uma conta real.
+                    Entendo que esta página está em fase de
+                    testes e que o envio poderá criar uma
+                    conta de teste no sistema.
+    
                 </label>
 
             </div>
@@ -352,89 +353,143 @@
 
     </main>
 
-    <script>
+   
+<script type="module">
 
-        const form =
-            document.getElementById('registerForm');
+    import { register } from './auth.js';
 
-        const message =
-            document.getElementById('message');
+    const form =
+        document.getElementById('registerForm');
 
-        form.addEventListener('submit', (event) => {
+    const message =
+        document.getElementById('message');
 
-            event.preventDefault();
+    const button =
+        form.querySelector('button[type="submit"]');
 
-            const displayName =
-                document.getElementById('displayName')
-                .value.trim();
+    form.addEventListener('submit', async (event) => {
 
-            const username =
-                document.getElementById('username')
-                .value.trim().toLowerCase();
+        event.preventDefault();
 
-            const password =
-                document.getElementById('password').value;
+        const displayName =
+            document.getElementById('displayName')
+            .value.trim();
 
-            const confirmation =
-                document.getElementById('confirmPassword')
-                .value;
+        const username =
+            document.getElementById('username')
+            .value.trim().toLowerCase();
 
-            const terms =
-                document.getElementById('terms').checked;
+        const email =
+            document.getElementById('email')
+            .value.trim();
 
-            message.className = 'message error';
+        const password =
+            document.getElementById('password').value;
 
-            if (displayName.length < 2) {
+        const confirmation =
+            document.getElementById('confirmPassword')
+            .value;
 
-                message.textContent =
-                    'Informe um nome de exibição válido.';
+        const terms =
+            document.getElementById('terms').checked;
 
-                return;
-            }
+        message.className = 'message error';
 
-            if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+        if (displayName.length < 2 ||
+            displayName.length > 50) {
 
-                message.textContent =
-                    'Nome de usuário inválido.';
+            message.textContent =
+                'Informe um nome de exibição válido.';
 
-                return;
-            }
+            return;
+        }
 
-            if (password.length < 12) {
+        if (!/^[a-z0-9_]{3,20}$/.test(username)) {
 
-                message.textContent =
-                    'A senha precisa ter pelo menos 12 caracteres.';
+            message.textContent =
+                'Nome de usuário inválido.';
 
-                return;
-            }
+            return;
+        }
 
-            if (password !== confirmation) {
+        if (password.length < 12) {
 
-                message.textContent =
-                    'As senhas não coincidem.';
+            message.textContent =
+                'A senha precisa ter pelo menos 12 caracteres.';
 
-                return;
-            }
+            return;
+        }
 
-            if (!terms) {
+        if (password !== confirmation) {
 
-                message.textContent =
-                    'Confirme que esta página está em testes.';
+            message.textContent =
+                'As senhas não coincidem.';
 
-                return;
-            }
+            return;
+        }
+
+        if (!terms) {
+
+            message.textContent =
+                'Confirme que esta página está em testes.';
+
+            return;
+        }
+
+        button.disabled = true;
+
+        button.textContent = 'PROCESSANDO...';
+
+        message.className = 'message';
+
+        message.textContent =
+            'Verificando informações...';
+
+        try {
+
+            await register(
+                email,
+                password,
+                username,
+                displayName
+            );
 
             message.className = 'message success';
 
             message.textContent =
-                'Validação concluída com sucesso! ' +
-                'Nenhuma conta real foi criada.';
+                'Solicitação processada! ' +
+                'Verifique sua caixa de entrada ' +
+                'e a pasta de spam para confirmar ' +
+                'seu endereço de e-mail.';
 
             form.reset();
 
-        });
+        } catch (error) {
 
-    </script>
+            message.className = 'message error';
+
+            message.textContent =
+                error.message ||
+                'Não foi possível concluir o cadastro.';
+
+        } finally {
+
+            document.getElementById('password')
+                .value = '';
+
+            document.getElementById('confirmPassword')
+                .value = '';
+
+            button.disabled = false;
+
+            button.textContent = 'TESTAR CADASTRO';
+
+        }
+
+    });
+
+</script>
+
 
 </body>
 </html>
