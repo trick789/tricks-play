@@ -264,10 +264,15 @@ footer {
 
     <section class="panel profile-header">
 
-        <div class="avatar">&#9823;</div>
+        <div class="avatar" id="profileAvatar">&#9823;</div>
 
-        <h1 id="playerName">Jogador</h1>
-
+   <h1 id="playerName">Jogador</h1>
+<div id="profileTitle" style="
+    color: #d4af37;
+    font-size: 16px;
+    font-weight: bold;
+    margin: 8px 0;
+" hidden></div>
         <div id="username"
              class="username"></div>
 
@@ -469,7 +474,10 @@ async function loadProfile() {
                 free_points,
                 room_tickets,
                 games_played,
-                games_won
+                games_won,
+avatar_item_id,
+frame_item_id,
+title_item_id
             `)
             .eq('id', currentUser.id)
             .single();
@@ -481,9 +489,79 @@ async function loadProfile() {
             );
 
         }
+const equippedIds = [
+    data.avatar_item_id,
+    data.frame_item_id,
+    data.title_item_id
+].filter(Boolean);
 
+let equippedItems = [];
+
+if (equippedIds.length > 0) {
+
+    const { data: items, error: itemsError } =
+        await supabase
+            .from('game_items')
+            .select('id, item_code, item_name, item_type, rarity')
+            .in('id', equippedIds);
+
+    if (itemsError) {
+        throw itemsError;
+    }
+
+    equippedItems = items || [];
+
+}
         setText('playerName', data.display_name);
+const avatarItem = equippedItems.find(
+    item => item.item_type === 'avatar'
+);
 
+const frameItem = equippedItems.find(
+    item => item.item_type === 'frame'
+);
+
+const titleItem = equippedItems.find(
+    item => item.item_type === 'title'
+);
+
+const avatarElement =
+    document.getElementById('profileAvatar');
+
+const titleElement =
+    document.getElementById('profileTitle');
+
+const avatarIcons = {
+    avatar_bronze: '👑',
+    avatar_silver: '🛡️',
+    avatar_dragon: '🐉',
+    avatar_supreme: '💎'
+};
+
+const frameColors = {
+    frame_classic: '#cd7f32',
+    frame_sapphire: '#3498db',
+    frame_imperial: '#a855f7',
+    frame_divine: '#ffd700'
+};
+
+avatarElement.textContent = avatarItem
+    ? (avatarIcons[avatarItem.item_code] || '👑')
+    : '♟';
+
+avatarElement.style.borderColor = frameItem
+    ? (frameColors[frameItem.item_code] || '#d4af37')
+    : '#555555';
+
+avatarElement.style.boxShadow = frameItem
+    ? '0 0 18px ' + avatarElement.style.borderColor
+    : 'none';
+
+titleElement.textContent = titleItem
+    ? '✦ ' + titleItem.item_name + ' ✦'
+    : '';
+
+titleElement.hidden = !titleItem;
         setText('username', '@' + data.username);
 
         setText('level', data.level);
