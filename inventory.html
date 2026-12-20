@@ -1,0 +1,509 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Inventário | TRICK'S PLAY</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0b0b0b;
+            color: #ffffff;
+        }
+
+        header {
+            background: #141414;
+            border-bottom: 1px solid #514525;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            color: #d4af37;
+            font-size: 25px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .back {
+            color: #d4af37;
+            border: 1px solid #d4af37;
+            padding: 12px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        h1, h2 {
+            color: #d4af37;
+        }
+
+        .subtitle {
+            color: #aaaaaa;
+            line-height: 1.6;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .stat {
+            background: #171717;
+            border: 1px solid #514525;
+            border-radius: 12px;
+            padding: 25px 15px;
+            text-align: center;
+        }
+
+        .stat strong {
+            display: block;
+            color: #d4af37;
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .stat span {
+            color: #aaaaaa;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 30px 0;
+        }
+
+        .filter {
+            background: #202020;
+            color: #d4af37;
+            border: 1px solid #514525;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .filter.active {
+            background: linear-gradient(135deg, #d4af37, #ffe880);
+            color: #111111;
+        }
+
+        .items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 20px;
+        }
+
+        .item {
+            background: #171717;
+            border: 1px solid #777777;
+            border-radius: 15px;
+            padding: 25px 15px;
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+
+        .item-icon {
+            font-size: 55px;
+            margin: 10px 0 20px;
+        }
+
+        .item-name {
+            font-size: 19px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .item-type {
+            color: #aaaaaa;
+            margin-bottom: 12px;
+        }
+
+        .rarity {
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .common {
+            border-color: #888888;
+        }
+
+        .common .rarity {
+            color: #bbbbbb;
+        }
+
+        .rare {
+            border-color: #3b82f6;
+        }
+
+        .rare .rarity {
+            color: #60a5fa;
+        }
+
+        .epic {
+            border-color: #a855f7;
+        }
+
+        .epic .rarity {
+            color: #c084fc;
+        }
+
+        .legendary {
+            border-color: #d4af37;
+        }
+
+        .legendary .rarity {
+            color: #ffe880;
+        }
+
+        .quantity {
+            background: #242424;
+            padding: 10px;
+            border-radius: 8px;
+            color: #dddddd;
+        }
+
+        .message {
+            text-align: center;
+            color: #d4af37;
+            padding: 35px 15px;
+            line-height: 1.6;
+        }
+
+        footer {
+            text-align: center;
+            color: #888888;
+            padding: 30px;
+            border-top: 1px solid #333333;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .logo {
+                font-size: 20px;
+            }
+
+            main {
+                padding: 15px;
+            }
+
+            .items {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .item-name {
+                font-size: 16px;
+            }
+
+            .filter {
+                padding: 10px 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">&#9819; TRICK'S PLAY</div>
+    <a class="back" href="./lobby.html">Voltar ao Lobby</a>
+</header>
+
+<main>
+
+    <div id="status" class="message" role="status">
+        Carregando seu inventário...
+    </div>
+
+    <section id="inventoryContent" hidden>
+
+        <h1>Meu inventário</h1>
+
+        <p class="subtitle">
+            Explore seus itens colecionáveis e personalize sua experiência.
+        </p>
+
+        <div class="stats">
+
+            <div class="stat">
+                <strong id="totalItems">0</strong>
+                <span>Total de itens</span>
+            </div>
+
+            <div class="stat">
+                <strong id="totalAvatars">0</strong>
+                <span>Avatares</span>
+            </div>
+
+            <div class="stat">
+                <strong id="totalFrames">0</strong>
+                <span>Molduras</span>
+            </div>
+
+            <div class="stat">
+                <strong id="totalTitles">0</strong>
+                <span>Títulos</span>
+            </div>
+
+            <div class="stat">
+                <strong id="totalDecorations">0</strong>
+                <span>Decorações</span>
+            </div>
+
+        </div>
+
+        <h2>Minha coleção</h2>
+
+        <div class="filters">
+
+            <button class="filter active" data-type="all"
+                aria-pressed="true">Todos</button>
+
+            <button class="filter" data-type="avatar"
+                aria-pressed="false">Avatares</button>
+
+            <button class="filter" data-type="frame"
+                aria-pressed="false">Molduras</button>
+
+            <button class="filter" data-type="title"
+                aria-pressed="false">Títulos</button>
+
+            <button class="filter" data-type="decoration"
+                aria-pressed="false">Decorações</button>
+
+        </div>
+
+        <div id="itemsContainer" class="items"></div>
+
+        <div id="emptyMessage" class="message" hidden>
+            Você ainda não possui itens nesta categoria.
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    TRICK'S PLAY — Itens exclusivamente virtuais e sem valor monetário.
+</footer>
+
+<script type="module">
+
+    import { supabase } from './supabase.js';
+    import { getCurrentUser, monitorAuth } from './auth.js';
+
+    const status = document.getElementById('status');
+    const content = document.getElementById('inventoryContent');
+    const container = document.getElementById('itemsContainer');
+    const emptyMessage = document.getElementById('emptyMessage');
+
+    let inventory = [];
+
+    const types = {
+        avatar: 'Avatar',
+        frame: 'Moldura',
+        title: 'Título',
+        decoration: 'Decoração'
+    };
+
+    const rarities = {
+        common: 'Comum',
+        rare: 'Raro',
+        epic: 'Épico',
+        legendary: 'Lendário'
+    };
+
+    const icons = {
+        avatar: '👑',
+        frame: '🖼️',
+        title: '🏅',
+        decoration: '💎'
+    };
+
+    function returnToLogin() {
+        inventory = [];
+        content.hidden = true;
+        container.replaceChildren();
+        window.location.replace('./login.html');
+    }
+
+    monitorAuth((event) => {
+        if (event === 'SIGNED_OUT') {
+            returnToLogin();
+        }
+    });
+
+    function updateStats() {
+
+        const count = (type) => inventory
+            .filter(row => !type || row.game_items.item_type === type)
+            .reduce((sum, row) => sum + Number(row.quantity), 0);
+
+        document.getElementById('totalItems').textContent = count();
+        document.getElementById('totalAvatars').textContent = count('avatar');
+        document.getElementById('totalFrames').textContent = count('frame');
+        document.getElementById('totalTitles').textContent = count('title');
+        document.getElementById('totalDecorations').textContent = count('decoration');
+
+    }
+
+    function createElement(className, text) {
+
+        const element = document.createElement('div');
+        element.className = className;
+        element.textContent = text;
+
+        return element;
+
+    }
+
+    function renderItems(filter = 'all') {
+
+        container.replaceChildren();
+
+        const filtered = inventory.filter(row =>
+            filter === 'all' ||
+            row.game_items.item_type === filter
+        );
+
+        emptyMessage.hidden = filtered.length !== 0;
+
+        filtered.forEach(row => {
+
+            const item = row.game_items;
+
+            const card = document.createElement('article');
+            card.className = 'item';
+
+            if (Object.hasOwn(rarities, item.rarity)) {
+                card.classList.add(item.rarity);
+            }
+
+            card.append(
+                createElement(
+                    'item-icon',
+                    icons[item.item_type] || '📦'
+                ),
+                createElement(
+                    'item-name',
+                    item.item_name
+                ),
+                createElement(
+                    'item-type',
+                    types[item.item_type] || 'Item'
+                ),
+                createElement(
+                    'rarity',
+                    rarities[item.rarity] || 'Desconhecida'
+                ),
+                createElement(
+                    'quantity',
+                    'Quantidade: ' + row.quantity
+                )
+            );
+
+            container.appendChild(card);
+
+        });
+
+    }
+
+    document.querySelectorAll('.filter').forEach(button => {
+
+        button.addEventListener('click', () => {
+
+            document.querySelectorAll('.filter').forEach(btn => {
+                btn.classList.remove('active');
+                btn.setAttribute('aria-pressed', 'false');
+            });
+
+            button.classList.add('active');
+            button.setAttribute('aria-pressed', 'true');
+
+            renderItems(button.dataset.type);
+
+        });
+
+    });
+
+    async function loadInventory() {
+
+        try {
+
+            const user = await getCurrentUser();
+
+            if (!user) {
+                returnToLogin();
+                return;
+            }
+
+            const { data, error } = await supabase
+                .from('player_inventory')
+                .select(`
+                    quantity,
+                    acquired_at,
+                    game_items (
+                        id,
+                        item_code,
+                        item_name,
+                        item_type,
+                        rarity
+                    )
+                `)
+                .eq('player_id', user.id)
+                .order('acquired_at', { ascending: false });
+
+            if (error) {
+                throw error;
+            }
+
+            inventory = (data || []).filter(row => row.game_items);
+
+            updateStats();
+            renderItems();
+
+            status.hidden = true;
+            content.hidden = false;
+
+        } catch (error) {
+
+            content.hidden = true;
+            status.hidden = false;
+
+            status.textContent =
+                'Não foi possível carregar seu inventário. Tente novamente.';
+
+        }
+
+    }
+
+    loadInventory();
+
+</script>
+
+</body>
+</html>
