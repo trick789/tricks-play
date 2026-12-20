@@ -1,0 +1,649 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Meu Perfil | TRICK'S PLAY</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: radial-gradient(
+        ellipse at top, #302510, #090909 65%
+    );
+    color: #ffffff;
+    min-height: 100vh;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+header {
+    padding: 22px;
+    background: #101010;
+    border-bottom: 1px solid #59451f;
+    text-align: center;
+}
+
+.logo {
+    color: #d4af37;
+    font-size: 25px;
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+.container {
+    max-width: 850px;
+    margin: 35px auto;
+    padding: 20px;
+}
+
+.panel {
+    background: #151515;
+    border: 1px solid #59451f;
+    border-radius: 18px;
+    padding: 28px;
+    margin-bottom: 22px;
+}
+
+.profile-header {
+    text-align: center;
+}
+
+.avatar {
+    width: 110px;
+    height: 110px;
+    margin: 0 auto 20px;
+    border: 3px solid #d4af37;
+    border-radius: 50%;
+    background: #222222;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    color: #d4af37;
+    box-shadow: 0 0 25px #d4af3725;
+}
+
+h1, h2 {
+    color: #d4af37;
+}
+
+h1 {
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+
+.username {
+    color: #aaaaaa;
+    overflow-wrap: anywhere;
+}
+
+.level {
+    color: #d4af37;
+    font-weight: bold;
+    margin-top: 20px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.stat {
+    background: #202020;
+    border: 1px solid #40351f;
+    border-radius: 12px;
+    padding: 22px 10px;
+    text-align: center;
+}
+
+.stat strong {
+    display: block;
+    color: #d4af37;
+    font-size: 26px;
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+
+.stat span {
+    color: #bbbbbb;
+    font-size: 14px;
+}
+
+label {
+    display: block;
+    color: #d4af37;
+    margin-bottom: 10px;
+    margin-top: 20px;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 15px;
+    border-radius: 9px;
+    border: 1px solid #514322;
+    background: #202020;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 16px;
+    outline: none;
+}
+
+input:focus, textarea:focus {
+    border-color: #d4af37;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 110px;
+}
+
+.counter {
+    text-align: right;
+    color: #aaaaaa;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+button, .back {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    margin-top: 20px;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+}
+
+button {
+    background: linear-gradient(
+        135deg, #d4af37, #ffe880
+    );
+    color: #111111;
+    border: none;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.back {
+    color: #d4af37;
+    border: 1px solid #59451f;
+    background: transparent;
+}
+
+.message {
+    text-align: center;
+    margin-top: 18px;
+    line-height: 1.5;
+}
+
+.success {
+    color: #66dd88;
+}
+
+.error {
+    color: #ff7777;
+}
+
+#bioPreview {
+    color: #cccccc;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+#status {
+    text-align: center;
+    padding: 30px;
+    color: #d4af37;
+}
+
+footer {
+    text-align: center;
+    color: #888888;
+    font-size: 13px;
+    padding: 25px;
+}
+
+@media (max-width: 500px) {
+
+    .container {
+        margin: 15px auto;
+        padding: 12px;
+    }
+
+    .panel {
+        padding: 20px;
+    }
+
+    .logo {
+        font-size: 21px;
+    }
+
+    .stat strong {
+        font-size: 22px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        &#9819; TRICK'S PLAY
+    </div>
+</header>
+
+<div id="status" role="status">
+    Carregando seu perfil...
+</div>
+
+<main id="profileContent"
+      class="container" hidden>
+
+    <section class="panel profile-header">
+
+        <div class="avatar">&#9823;</div>
+
+        <h1 id="playerName">Jogador</h1>
+
+        <div id="username"
+             class="username"></div>
+
+        <div class="level">
+            NÍVEL <span id="level">1</span>
+        </div>
+
+        <div class="stats">
+
+            <div class="stat">
+                <strong id="coins">0</strong>
+                <span>Moedas virtuais</span>
+            </div>
+
+            <div class="stat">
+                <strong id="xp">0</strong>
+                <span>Experiência (XP)</span>
+            </div>
+
+            <div class="stat">
+                <strong id="tickets">0</strong>
+                <span>Tickets</span>
+            </div>
+
+            <div class="stat">
+                <strong id="gamesPlayed">0</strong>
+                <span>Partidas</span>
+            </div>
+
+            <div class="stat">
+                <strong id="wins">0</strong>
+                <span>Vitórias</span>
+            </div>
+
+            <div class="stat">
+                <strong id="winRate">0%</strong>
+                <span>Taxa de vitórias</span>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Sobre mim</h2>
+
+        <p id="bioPreview">
+            Nenhuma biografia adicionada.
+        </p>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Personalizar perfil</h2>
+
+        <form id="profileForm">
+
+            <label for="displayName">
+                Nome de exibição
+            </label>
+
+            <input
+                id="displayName"
+                type="text"
+                minlength="2"
+                maxlength="50"
+                required
+            >
+
+            <label for="bio">
+                Minha biografia
+            </label>
+
+            <textarea
+                id="bio"
+                maxlength="200"
+                placeholder="Conte um pouco sobre você..."
+            ></textarea>
+
+            <div class="counter">
+                <span id="bioCount">0</span>/200
+            </div>
+
+            <button id="saveButton" type="submit">
+                SALVAR ALTERAÇÕES
+            </button>
+
+            <div id="message"
+                 class="message"
+                 role="status"></div>
+
+        </form>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Personalizações futuras</h2>
+
+        <p>Avatares — Em breve</p>
+        <p>Molduras — Em breve</p>
+        <p>Títulos — Em breve</p>
+        <p>Conquistas — Em breve</p>
+
+    </section>
+
+    <a class="back" href="./lobby.html">
+        VOLTAR AO LOBBY VIP
+    </a>
+
+</main>
+
+<footer>
+    TRICK'S PLAY &copy; 2026
+    <p>Entretenimento recreativo</p>
+</footer>
+
+<script type="module">
+
+import { supabase } from './supabase.js';
+
+import {
+    getCurrentUser,
+    monitorAuth
+} from './auth.js';
+
+const status =
+    document.getElementById('status');
+
+const content =
+    document.getElementById('profileContent');
+
+const form =
+    document.getElementById('profileForm');
+
+const message =
+    document.getElementById('message');
+
+const saveButton =
+    document.getElementById('saveButton');
+
+const bioInput =
+    document.getElementById('bio');
+
+let currentUser = null;
+
+function setText(id, value) {
+
+    document.getElementById(id)
+        .textContent = value ?? '—';
+
+}
+
+function updateCounter() {
+
+    setText('bioCount', bioInput.value.length);
+
+}
+
+function returnToLogin() {
+
+    content.hidden = true;
+
+    window.location.replace('./login.html');
+
+}
+
+monitorAuth((event) => {
+
+    if (event === 'SIGNED_OUT') {
+        returnToLogin();
+    }
+
+});
+
+async function loadProfile() {
+
+    try {
+
+        currentUser = await getCurrentUser();
+
+        if (!currentUser) {
+
+            returnToLogin();
+            return;
+
+        }
+
+        const { data, error } = await supabase
+            .from('profiles')
+            .select(`
+                username,
+                display_name,
+                bio,
+                level,
+                xp,
+                free_points,
+                room_tickets,
+                games_played,
+                games_won
+            `)
+            .eq('id', currentUser.id)
+            .single();
+
+        if (error || !data) {
+
+            throw new Error(
+                'Não foi possível carregar o perfil.'
+            );
+
+        }
+
+        setText('playerName', data.display_name);
+
+        setText('username', '@' + data.username);
+
+        setText('level', data.level);
+
+        setText('coins', data.free_points);
+
+        setText('xp', data.xp);
+
+        setText('tickets', data.room_tickets);
+
+        setText('gamesPlayed', data.games_played);
+
+        setText('wins', data.games_won);
+
+        const rate = data.games_played > 0
+            ? (
+                data.games_won /
+                data.games_played * 100
+              ).toFixed(1)
+            : '0';
+
+        setText('winRate', rate + '%');
+
+        setText(
+            'bioPreview',
+            data.bio || 'Nenhuma biografia adicionada.'
+        );
+
+        document.getElementById('displayName')
+            .value = data.display_name || '';
+
+        bioInput.value = data.bio || '';
+
+        updateCounter();
+
+        status.hidden = true;
+
+        content.hidden = false;
+
+    } catch (error) {
+
+        status.hidden = false;
+
+        status.textContent =
+            'Não foi possível carregar seu perfil.';
+
+    }
+
+}
+
+bioInput.addEventListener('input', updateCounter);
+
+form.addEventListener('submit', async (event) => {
+
+    event.preventDefault();
+
+    if (!currentUser) {
+
+        returnToLogin();
+        return;
+
+    }
+
+    const displayName =
+        document.getElementById('displayName')
+        .value.trim();
+
+    const bio = bioInput.value.trim();
+
+    message.className = 'message error';
+
+    if (
+        displayName.length < 2 ||
+        displayName.length > 50
+    ) {
+
+        message.textContent =
+            'O nome deve ter entre 2 e 50 caracteres.';
+
+        return;
+
+    }
+
+    if (bio.length > 200) {
+
+        message.textContent =
+            'A biografia deve ter até 200 caracteres.';
+
+        return;
+
+    }
+
+    saveButton.disabled = true;
+
+    saveButton.textContent = 'SALVANDO...';
+
+    message.className = 'message';
+
+    message.textContent = 'Atualizando perfil...';
+
+    try {
+
+        const { data, error } = await supabase
+            .from('profiles')
+            .update({
+                display_name: displayName,
+                bio: bio
+            })
+            .eq('id', currentUser.id)
+            .select('display_name, bio')
+            .single();
+
+        if (error || !data) {
+
+            throw new Error(
+                'Não foi possível atualizar o perfil.'
+            );
+
+        }
+
+        setText('playerName', data.display_name);
+
+        setText(
+            'bioPreview',
+            data.bio || 'Nenhuma biografia adicionada.'
+        );
+
+        document.getElementById('displayName')
+            .value = data.display_name;
+
+        bioInput.value = data.bio || '';
+
+        updateCounter();
+
+        message.className = 'message success';
+
+        message.textContent =
+            'Perfil atualizado com sucesso!';
+
+    } catch (error) {
+
+        message.className = 'message error';
+
+        message.textContent =
+            'Não foi possível salvar. Tente novamente.';
+
+    } finally {
+
+        saveButton.disabled = false;
+
+        saveButton.textContent =
+            'SALVAR ALTERAÇÕES';
+
+    }
+
+});
+
+loadProfile();
+
+</script>
+
+</body>
+</html>
