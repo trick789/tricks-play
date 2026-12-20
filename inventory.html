@@ -425,7 +425,75 @@
                     'Quantidade: ' + row.quantity
                 )
             );
+if (['avatar', 'frame', 'title'].includes(item.item_type)) {
 
+    const isEquipped =
+        window.equippedItems[item.item_type] === item.id;
+
+    const equipButton = document.createElement('button');
+
+    equipButton.type = 'button';
+    equipButton.className = 'equip-button';
+
+    equipButton.textContent = isEquipped
+        ? 'DESEQUIPAR'
+        : 'EQUIPAR';
+
+    equipButton.style.cssText = `
+        width: 100%;
+        margin-top: 15px;
+        padding: 12px;
+        border: 1px solid #d4af37;
+        border-radius: 8px;
+        background: ${isEquipped ? '#222222' : '#d4af37'};
+        color: ${isEquipped ? '#d4af37' : '#111111'};
+        font-weight: bold;
+        cursor: pointer;
+    `;
+equipButton.addEventListener('click', async () => {
+
+    if (window.equipmentSaving) return;
+
+    window.equipmentSaving = true;
+
+    equipButton.disabled = true;
+    equipButton.textContent = 'SALVANDO...';
+
+    try {
+
+        const { error } = await supabase.rpc(
+            'equip_player_item',
+            {
+                p_item_type: item.item_type,
+                p_item_id: isEquipped ? null : item.id
+            }
+        );
+
+        if (error) throw error;
+
+        window.equippedItems[item.item_type] =
+            isEquipped ? null : item.id;
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert('Não foi possível atualizar o item. Tente novamente.');
+
+    } finally {
+
+        window.equipmentSaving = false;
+
+        const activeFilter =
+            document.querySelector('.filter.active');
+
+        renderItems(activeFilter?.dataset.type || 'all');
+
+    }
+
+});
+    card.appendChild(equipButton);
+}
             container.appendChild(card);
 
         });
@@ -483,6 +551,22 @@
 
             inventory = (data || []).filter(row => row.game_items);
 
+         const { data: equippedProfile, error: equippedError } =
+    await supabase
+        .from('profiles')
+        .select('avatar_item_id, frame_item_id, title_item_id')
+        .eq('id', user.id)
+        .single();
+
+if (equippedError) {
+    throw equippedError;
+}
+
+window.equippedItems = {
+    avatar: equippedProfile.avatar_item_id,
+    frame: equippedProfile.frame_item_id,
+    title: equippedProfile.title_item_id
+};
             updateStats();
             renderItems();
 
